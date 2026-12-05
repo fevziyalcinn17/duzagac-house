@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1e2022">
+<title>DÜZAĞAÇ House</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Marcellus&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.jpg">
+<style>
+/*
+VOICE: sessiz, ağırbaşlı; mimarlık dergisinin büyük fotoğraflı açılış sayfaları.
+IDEA: tek sinema perdesi; kaydırma filmin zaman çizelgesi. Yapı aşama aşama yükselir, sonra bahçeden içeri girilir; yukarı kaydırınca film geri sarar.
+PICTURE: kullanıcının kendi renderları, inşaat aşama görselleri ve videoları; ekranı kaplar, oran korunur.
+COLOUR and TYPE: antrasit perde, kırık beyaz yazı, taş beji ikincil yazı, bronz ince çizgiler; Cormorant Garamond, Marcellus, Jost.
+LAYOUT: yazılar sol altta dergi altyazısı gibi; inşaat bölümünde sağ altta aşama ve yüzde göstergesi; buton ya da kart yok.
+*/
+:root{color-scheme:dark;--ant:#1e2022;--tas:#cdbb9f;--beyaz:#f3efe7;--bronz:#b48a5a;
+--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);--sv:100vh;--lv:100vh;--gap:0px}
+@supports(height:100svh){:root{--sv:100svh;--lv:100lvh;--gap:calc(100lvh - 100svh)}}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--ant);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ant);color:var(--beyaz);font:300 16px/1.65 Jost,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+
+.film{position:relative}
+.stage{position:sticky;top:0;height:var(--lv);overflow:hidden;background:var(--ant);contain:strict}
+.ly{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden}
+.ly>img,.ly>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;will-change:transform;backface-visibility:hidden;transform-origin:50% 50%}
+.ly>video{opacity:0;transition:opacity .5s}
+.ly>video.ok{opacity:1}
+.ly.clip>img{will-change:clip-path}
+.veil{position:absolute;inset:0;pointer-events:none;background:#141516;opacity:0}
+.shade{position:absolute;inset:0;pointer-events:none;
+ background:linear-gradient(180deg,rgba(16,17,18,.42) 0,rgba(16,17,18,0) 20%,rgba(16,17,18,0) 46%,rgba(16,17,18,.82) 100%)}
+
+.bar{position:absolute;z-index:5;inset:0 0 auto;padding:calc(var(--top) + 18px) max(6vw,20px) 0;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none}
+.bar b{font:400 13px/1 Marcellus,serif;letter-spacing:.34em}
+.bar span{font:italic 400 16px/1 "Cormorant Garamond",serif;color:var(--tas)}
+.prog{position:absolute;z-index:6;left:0;top:0;height:1px;width:100%;transform-origin:0 50%;transform:scaleX(0);background:var(--bronz)}
+
+/* açılış */
+.hero{position:absolute;z-index:3;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:calc(var(--top) + 40px) 24px calc(var(--gap) + var(--bot) + 24vh);text-shadow:0 1px 3px rgba(0,0,0,.4),0 0 40px rgba(0,0,0,.3)}
+.hero .brand{font:400 clamp(20px,2.6vw,28px)/1 Marcellus,serif;letter-spacing:.44em;margin-right:-.44em}
+.hero .sub{margin-top:12px;font-size:11px;font-weight:400;letter-spacing:.38em;margin-right:-.38em;color:var(--tas)}
+.hero .rule{width:1px;height:clamp(34px,7vh,72px);background:linear-gradient(var(--bronz),transparent);margin:clamp(22px,4vh,40px) 0}
+.hero h1{margin:0;font:400 clamp(44px,9vw,120px)/.95 Marcellus,serif;letter-spacing:.05em}
+.hero .slogan{margin:20px 0 0;font:italic 400 clamp(21px,2.6vw,30px)/1.3 "Cormorant Garamond",serif;text-wrap:balance}
+.hero .loc{margin-top:14px;font-size:13px;letter-spacing:.2em;color:var(--tas)}
+.hint{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--gap) + var(--bot) + 26px);display:flex;flex-direction:column;align-items:center;gap:12px;font-size:13px;letter-spacing:.06em;color:rgba(243,239,231,.8)}
+.hint i{width:1px;height:44px;background:rgba(243,239,231,.22);position:relative;overflow:hidden}
+.hint i:after{content:"";position:absolute;left:0;top:-44px;width:1px;height:44px;background:var(--bronz);animation:drop 2.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes drop{to{top:44px}}
+.hero>*{animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
+.hero>:nth-child(2){animation-delay:.12s}.hero>:nth-child(3){animation-delay:.25s}.hero>:nth-child(4){animation-delay:.4s}.hero>:nth-child(5){animation-delay:.6s}.hero>:nth-child(6){animation-delay:.75s}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}}
+
+/* dergi altyazıları */
+.cap{position:absolute;z-index:3;text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 30px rgba(0,0,0,.45);left:max(7vw,22px);right:max(7vw,22px);bottom:calc(var(--gap) + var(--bot) + clamp(40px,9vh,96px));max-width:620px;opacity:0;visibility:hidden}
+.cap .k{display:flex;align-items:center;gap:14px;font:italic 400 18px/1 "Cormorant Garamond",serif;color:var(--tas);margin-bottom:16px}
+.cap .k i{display:block;width:44px;height:1px;background:var(--bronz);transform-origin:0 50%}
+.cap h2{margin:0 0 16px;font:400 clamp(38px,5.6vw,72px)/1.02 "Cormorant Garamond",serif;text-wrap:balance}
+.cap p{margin:0;font-size:clamp(16px,1.25vw,17px);color:rgba(243,239,231,.84);max-width:44ch}
+.w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
+.w>span{display:inline-block}
+.cap.top{bottom:auto;top:calc(var(--top) + 15vh);text-shadow:0 1px 3px rgba(0,0,0,.5),0 0 34px rgba(0,0,0,.55)}
+.cap.top:before{content:"";position:absolute;inset:-90px -140px -70px -140px;z-index:-1;background:radial-gradient(closest-side,rgba(14,15,16,.5),rgba(14,15,16,0))}
+
+
+.end{position:absolute;z-index:4;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(var(--top) + 60px) 24px calc(var(--gap) + var(--bot) + 60px);opacity:0;visibility:hidden;text-shadow:0 1px 3px rgba(0,0,0,.45),0 0 40px rgba(0,0,0,.4)}
+.end .firm{font:400 clamp(26px,4vw,48px)/1.1 Marcellus,serif;letter-spacing:.26em;margin-right:-.26em}
+.end .rule{width:1px;height:clamp(30px,6vh,60px);background:linear-gradient(transparent,var(--bronz));margin:clamp(22px,4vh,36px) 0}
+.end h2{margin:0;font:400 clamp(34px,5vw,64px)/1.08 "Cormorant Garamond",serif;text-wrap:balance}
+.end p{margin:12px 0 0;max-width:30ch;font:italic 400 clamp(21px,2.4vw,30px)/1.3 "Cormorant Garamond",serif;color:rgba(243,239,231,.9);text-wrap:balance}
+.end a{display:inline-block;margin-top:clamp(24px,4vh,40px);padding:10px 4px;font-size:15px;letter-spacing:.18em;text-decoration:none;border-bottom:1px solid rgba(180,138,90,.85)}
+.end a:focus-visible{outline:1px solid var(--bronz);outline-offset:4px}
+.end .loc{margin-top:16px;font-size:13px;letter-spacing:.2em;color:var(--tas)}
+
+footer{position:relative;background:#18191b;padding:30px max(6vw,20px) calc(30px + var(--bot));display:flex;flex-wrap:wrap;gap:8px 30px;justify-content:space-between;font-size:13px;color:rgba(243,239,231,.55)}
+footer b{font:400 13px Marcellus,serif;letter-spacing:.22em;color:var(--tas)}
+
+@media (max-width:600px){
+  .bar b{font-size:12px;letter-spacing:.28em}
+  .hero .sub{font-size:10.5px;letter-spacing:.28em;margin-right:-.28em}
+  .hero .brand{letter-spacing:.36em;margin-right:-.36em}
+  .cap h2{font-size:clamp(36px,10.4vw,46px)}
+  .cap.top{top:calc(var(--top) + 11vh)}
+}
+@media (prefers-reduced-motion:reduce){.hero>*,.hint i:after{animation:none}}
+</style>
+</head>
+<body>
+<main class="film" id="film">
+  <div class="stage" id="stage">
+    <div id="layers"></div>
+    <div class="shade"></div>
+    <div class="veil" id="veil"></div>
+    <div class="prog" id="prog"></div>
+    <header class="bar"><b>YALÇINSOY</b><span id="now"></span></header>
+
+    <div class="hero" id="hero">
+      <div class="brand">YALÇINSOY</div>
+      <div class="sub">MÜHENDİSLİK &amp; MİMARLIK</div>
+      <div class="rule"></div>
+      <h1>DÜZAĞAÇ HOUSE</h1>
+      <p class="slogan">Doğanın dokusuyla, mühendisliğin gücüyle.</p>
+      <div class="loc">Demirciköy · Ayvacık · Çanakkale</div>
+    </div>
+    <div class="hint" id="hint">Keşfetmek için aşağı kaydırın.<i></i></div>
+
+    <div class="cap" data-at="9.15"><div class="k"><i></i>Bahçeden eve giriş</div><h2>Kapıya ışıkla çizilen bir yol</h2>
+      <p>Taş istinat duvarları arasında kıvrılan basamaklı yol, çim ve zemin aydınlatmalarıyla misafiri adım adım içeri taşıyor.</p></div>
+    <div class="cap" data-at="10.15"><div class="k"><i></i>Salon ve şömine</div><h2>Ateşin etrafında toplanan bir yaşam</h2>
+      <p>Taş kaplı şömine, açık ahşap tonları ve yumuşak dokulu mobilyalar; gizli aydınlatmalarla akşamları sıcak bir atmosfer.</p></div>
+    <div class="cap" data-at="11.15"><div class="k"><i></i>Mutfak</div><h2>Ahşap ve mikrobetonun sakin uyumu</h2>
+      <p>Açık ahşap dolaplar, mikrobeton yüzeyler ve sarkıt aydınlatmalar; taş duvar ve merdivenle aynı malzeme dili.</p></div>
+    <div class="cap" data-at="12.15"><div class="k"><i></i>Merdiven ve üst kat</div><h2>Yukarıdan bakış</h2>
+      <p>Işıklı basamaklarıyla yükselen ahşap merdiven, taş duvar boyunca üst kata uzanıyor.</p></div>
+    <div class="cap" data-at="13.15"><div class="k"><i></i>Ahşap kapı detayları</div><h2>Çıtaların ritmi</h2>
+      <p>Zeminden tavana uzanan açık ahşap çıtalı kapılar, sade duvarlara ince bir doku ve gölge oyunu katıyor.</p></div>
+    <div class="cap" data-at="14.15"><div class="k"><i></i>Banyo tasarımları</div><h2>Sükûnetin dokusu</h2>
+      <p>Siyah profilli cam duş bölmeleri, ışıklı nişler, taş lavabolar ve sıcak gizli aydınlatma.</p></div>
+
+    <div class="end" id="end">
+      <div class="firm">YALÇINSOY İNŞAAT</div>
+      <div class="rule"></div>
+      <h2>Biz sadece yapı inşa etmiyoruz.</h2>
+      <p>Yaşam alanları tasarlıyor, geleceğe değer katıyoruz.</p>
+      <a href="https://www.yalcinsoy.com" target="_blank" rel="noopener">www.yalcinsoy.com</a>
+      <div class="loc">DÜZAĞAÇ House · Demirciköy · Ayvacık · Çanakkale</div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+/* ---------- MEDYA LİSTESİ ----------
+   Her kaynak sırayla denenir: önce site klasöründeki media/ dosyası, sonra Higgsfield bağlantısı.
+   Hiçbiri yüklenemezse orijinal render gösterilir. */
+const CDN = 'https://d8j0ntlcm91z4.cloudfront.net/user_3N4IKTEPLBzJX3qkBx11Z5wZw0f/';
+const VIDEOS = [  /* sahne, yerel dosya, Higgsfield dosyası, yedek render, ad */
+  [9,  'bahce.mp4',    'hf_20261205_202939_27396943-7b7e-44ad-a05c-c8f8dda6f1e6.mp4', 'img/bahce.jpg',    'Bahçeden giriş'],
+  [10, 'salon.mp4',    'hf_20261205_202939_23be3cf5-4d46-4170-b8a6-5e2a10b826d0.mp4', 'img/salon.jpg',    'Salon ve şömine'],
+  [11, 'mutfak.mp4',   'hf_20261205_202956_2ea4e7e0-ed05-46fe-8a88-317cc70d7e07.mp4', 'img/mutfak.jpg',   'Mutfak'],
+  [12, 'merdiven.mp4', 'hf_20261205_203009_ae51ec16-01e6-418c-bfba-344d840997f1.mp4', 'img/merdiven.jpg', 'Merdiven ve üst kat'],
+  [13, 'kapi.mp4',     'hf_20261205_203009_944f5e09-66c4-4fde-93a1-5eae4d73e68a.mp4', 'img/kapi.jpg',     'Ahşap kapılar'],
+  [14, 'banyo.mp4',    'hf_20261205_202940_a59e055e-518b-4c8e-9504-bc1b09013c0a.mp4', 'img/banyo1.jpg',   'Banyolar'],
+  [15, 'final.mp4',    'hf_20261205_202940_bfe3853c-1f3e-4e31-b120-2a3e0c289b2f.mp4', 'img/final.jpg',    'Gün batımı']
+];
+const SH = -8;                /* inşaat bölümü kaldırıldı; video sahneleri 1'den başlar */
+const N = 8, PER = 1.3, FADE = 0.4;
+VIDEOS.forEach(v => v[0] += SH);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const portrait = matchMedia('(max-aspect-ratio: 4/5)');
+const $ = id => document.getElementById(id);
+const film = $('film'), stage = $('stage'), box = $('layers');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = t => t * t * (3 - 2 * t);
+const outq = t => 1 - Math.pow(1 - t, 3);
+const span = (v, a, b) => smooth(clamp((v - a) / (b - a)));
+
+/* katman üretimi */
+const layers = [];
+function addLayer(o) {
+  const ly = document.createElement('div'); ly.className = 'ly';
+  box.appendChild(ly);
+  const L = Object.assign({ ly, on: false, op: -1, z: [1, 1.1] }, o);
+  layers.push(L); return L;
+}
+function img(L, srcs, alt) {
+  const im = document.createElement('img'); im.alt = alt || ''; im.decoding = 'async';
+  L.ly.appendChild(im); L.srcs = srcs; L.im = im; L.tryI = 0;
+  im.addEventListener('error', () => { L.tryI++; if (L.tryI < L.srcs.length) im.src = L.srcs[L.tryI]; else if (L.onfail) L.onfail(); });
+  im.addEventListener('load', () => { L.ok = true; if (L.onok) L.onok(); });
+  return im;
+}
+function load(L) { if (L.loaded) return; L.loaded = true; if (L.im && L.srcs) L.im.src = L.srcs[0]; if (L.vid) { L.vid.preload = 'auto'; L.vid.load(); } }
+const pick = (d, m) => (portrait.matches && m) ? m : d;
+
+/* 0: açılış, gün batımı */
+const hero = addLayer({ s: 0, e: 0, z: [1, 1.1], always: true });
+img(hero, [pick('img/hero.jpg', 'img/hero-m.jpg')], 'DÜZAĞAÇ House, gün batımında'); load(hero);
+
+/* 1–7: sinematik videolar; video yoksa render */
+const vidL = VIDEOS.map(([s, local, cdn, still, name]) => {
+  const L = addLayer({ s, e: s, z: [1, 1.08], name, video: true });
+  img(L, [still], name); L.srcs = [still];
+  const v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  v.setAttribute('muted', ''); v.preload = 'none'; v.disablePictureInPicture = true; v.setAttribute('aria-hidden', 'true');
+  for (const src of ['media/' + local, CDN + cdn]) { const so = document.createElement('source'); so.src = src; so.type = 'video/mp4'; v.appendChild(so); }
+  /* son kaynak da başarısızsa video gizli kalır, render görünür */
+  v.lastElementChild.addEventListener('error', () => { L.vfail = true; v.remove(); });
+  v.addEventListener('loadeddata', () => {
+    L.vok = true; v.classList.add('ok');
+    const p = v.play(); if (p && p.then) p.then(() => v.pause()).catch(() => {});   /* iOS: ilk kareyi aç */
+  });
+  v.addEventListener('seeked', () => { L.seeking = false; });
+  L.ly.appendChild(v); L.vid = v; L.cur = 0;
+  L.ly.style.zIndex = 3;
+  return L;
+});
+
+/* başlıkları kelimelere böl */
+const caps = [...stage.querySelectorAll('.cap')].map(c => {
+  const h = c.querySelector('h2');
+  h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span>${w}</span></span>`).join(' ');
+  const at0 = +c.dataset.at;
+  return { el: c, at: at0 >= 9 ? at0 + SH : at0, len: +(c.dataset.len || 0.62), words: [...h.querySelectorAll('.w>span')], line: c.querySelector('.k i'), rest: [...c.querySelectorAll('p')], vis: null };
+});
+function revealText(c, a, x) {
+  const n = c.words.length, d = Math.min(0.12, 0.55 / n), len = 1 - d * (n - 1);
+  c.words.forEach((w, i) => { const t = outq(clamp((a - i * d) / len)); w.style.transform = `translate3d(0,${((1 - t) * 105).toFixed(1)}%,0)`; });
+  if (c.line) c.line.style.transform = `scaleX(${outq(clamp(a * 1.4)).toFixed(3)})`;
+  const pa = outq(clamp((a - 0.35) / 0.65));
+  c.rest.forEach(p => { p.style.opacity = pa.toFixed(3); p.style.transform = `translate3d(0,${((1 - pa) * 18).toFixed(1)}px,0)`; });
+  c.el.style.opacity = Math.min(clamp(a * 3), 1 - x).toFixed(3);
+  c.el.style.transform = `translate3d(0,${(-x * 26).toFixed(1)}px,0)`;
+}
+
+const heroT = $('hero'), hint = $('hint'), veil = $('veil'), endEl = $('end'), now = $('now'), prog = $('prog');
+let start = 0, range = 1, lastT = -1, label = '', ticking = false;
+
+function measure() {
+  film.style.height = `calc(var(--sv) * ${(N * PER + 1).toFixed(2)})`;
+  start = film.getBoundingClientRect().top + scrollY;
+  range = film.offsetHeight - stage.clientHeight;
+}
+function show(L, on) { if (on !== L.on) { L.on = on; L.ly.style.visibility = on ? 'visible' : 'hidden'; } }
+function setOp(L, op) { if (Math.abs(op - L.op) > 0.002) { L.op = op; L.ly.style.opacity = op.toFixed(3); } }
+function zoom(L, v) {
+  const s = reduce ? 1 : L.z[0] + (L.z[1] - L.z[0]) * smooth(clamp(v));
+  const t = `scale(${s.toFixed(4)})`;
+  if (L.im) L.im.style.transform = t; if (L.vid) L.vid.style.transform = t;
+}
+
+function draw(force) {
+  ticking = false;
+  const P = clamp((scrollY - start) / range);
+  const T = Math.min(P * N, N - 0.0001);
+  if (!force && Math.abs(T - lastT) < 0.0003 && !vidL.some(L => L.on && L.vok)) return;
+  lastT = T;
+  prog.style.transform = `scaleX(${P.toFixed(4)})`;
+
+  for (const L of layers) {
+    const f = L.fade || FADE;
+    const a = L.s - f, b = L.e + 1;
+    if (T > a - 1.6 && T < b + 1) load(L);
+    if (L.always) { show(L, T < 1.2); setOp(L, 1); zoom(L, T / 1.2); continue; }
+    const live = T >= a && T < b;
+    show(L, live);
+    if (!live) continue;
+    setOp(L, span(T, a, L.s));
+    const v = (T - a) / (b - a);
+    zoom(L, v);
+    if (L.vid && L.vok && !L.seeking) {
+      /* video süresi kaydırmaya bağlı; hedef zamana yumuşakça yaklaş */
+      const d = L.vid.duration || 5;
+      const target = clamp(v) * (d - 0.05);
+      const diff = target - L.cur;
+      if (Math.abs(diff) > 0.015) {
+        L.cur += diff * (reduce ? 1 : 0.28);
+        L.seeking = true;
+        try { L.vid.currentTime = L.cur; } catch (e) { L.seeking = false; }
+        if (!ticking) { ticking = true; requestAnimationFrame(() => draw(true)); }
+      }
+    }
+  }
+
+  /* açılış */
+  const hf = span(T, 0.08, 0.6);
+  heroT.style.opacity = (1 - hf).toFixed(3);
+  heroT.style.transform = reduce ? '' : `translate3d(0,${(-hf * 40).toFixed(1)}px,0) scale(${(1 + hf * 0.06).toFixed(4)})`;
+  heroT.style.visibility = hf >= 1 ? 'hidden' : 'visible';
+  hint.style.opacity = clamp(1 - T * 6).toFixed(3);
+  veil.style.opacity = (span(T, N - 1.2, N - 0.6) * 0.5).toFixed(3);
+
+  for (const c of caps) {
+    const a = clamp((T - (c.at - 0.12)) / 0.4);
+    const x = span(T, c.at + c.len - 0.2, c.at + c.len);
+    const on = a > 0 && x < 1;
+    if (c.vis !== on) { c.vis = on; c.el.style.visibility = on ? 'visible' : 'hidden'; }
+    if (on) revealText(c, reduce ? 1 : a, x);
+  }
+  const ea = span(T, N - 0.9, N - 0.45);
+  endEl.style.visibility = ea > 0 ? 'visible' : 'hidden';
+  endEl.style.opacity = ea.toFixed(3);
+  endEl.style.transform = reduce ? '' : `translate3d(0,${((1 - ea) * 30).toFixed(1)}px,0)`;
+
+  let l = '';
+  { const vv = vidL.find(L => T >= L.s - 0.2 && T < L.s + 0.8); if (vv) l = vv.name; }
+  if (l !== label) { label = l; now.textContent = l; }
+}
+function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(() => draw(false)); } }
+let rz;
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measure(); draw(true); }, 120); });
+measure(); draw(true);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+DÜZAĞAÇ House – medya klasörü
+
+Sitenin videoları bu klasördedir (kaydırmayla oynatma için yeniden kodlandı, sessiz):
+  bahce.mp4  salon.mp4  mutfak.mp4  merdiven.mp4  kapi.mp4  banyo.mp4  final.mp4
+Bir video açılamazsa site aynı sahnede orijinal renderı gösterir.
