@@ -29,7 +29,10 @@ a{color:inherit}
 .film{position:relative}
 .stage{position:sticky;top:0;height:var(--lv);overflow:hidden;background:var(--ant);contain:strict}
 .ly{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden}
-.ly>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;will-change:transform;backface-visibility:hidden;transform-origin:50% 50%}
+.ly>.bg{position:absolute;inset:-3%;width:106%;height:106%;object-fit:cover;display:none}
+.ly.fit>.bg{display:block}
+.ly.fit>img.main{object-fit:contain;object-position:50% 40% !important}
+.ly>img.main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;will-change:transform;backface-visibility:hidden;transform-origin:50% 50%}
 .ly.clip>img{will-change:clip-path}
 .veil{position:absolute;inset:0;pointer-events:none;background:#141516;opacity:0}
 .shade{position:absolute;inset:0;pointer-events:none;
@@ -173,11 +176,21 @@ function addLayer(o) {
   layers.push(L); return L;
 }
 function img(L, srcs, alt) {
-  const im = document.createElement('img'); im.alt = alt || ''; im.decoding = 'async';
-  L.ly.appendChild(im); L.srcs = srcs; L.im = im; L.tryI = 0;
+  /* bulanık arka plan: dar ekranda görselin tamamı sığdırılınca kenarları doldurur */
+  const bg = document.createElement('img'); bg.className = 'bg'; bg.alt = ''; bg.setAttribute('aria-hidden', 'true');
+  const im = document.createElement('img'); im.className = 'main'; im.alt = alt || ''; im.decoding = 'async';
+  L.ly.appendChild(bg); L.ly.appendChild(im); L.srcs = srcs; L.im = im; L.bg = bg; L.tryI = 0;
   im.addEventListener('error', () => { L.tryI++; if (L.tryI < L.srcs.length) im.src = L.srcs[L.tryI]; else if (L.onfail) L.onfail(); });
-  im.addEventListener('load', () => { L.ok = true; if (L.onok) L.onok(); });
+  im.addEventListener('load', () => { L.ok = true; fit(L); });
   return im;
+}
+/* görsel ekrandan çok daha genişse (telefonda yatay render) kırpmak yerine tamamını göster */
+function fit(L) {
+  const nw = L.im.naturalWidth, nh = L.im.naturalHeight, W = stage.clientWidth, H = stage.clientHeight;
+  if (!nw || !W) return;
+  const on = (nw / nh) > (W / H) * 1.3;
+  L.ly.classList.toggle('fit', on);
+  if (on && !L.bg.getAttribute('src')) L.bg.src = L.im.getAttribute('src').replace('img/', 'img/b/');
 }
 function load(L) { if (L.loaded) return; L.loaded = true; if (L.im && L.srcs) L.im.src = L.srcs[0]; }
 const pick = (d, m) => (portrait.matches && m) ? m : d;
@@ -275,7 +288,7 @@ function draw(force) {
 function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(() => draw(false)); } }
 let rz;
 addEventListener('scroll', onScroll, { passive: true });
-addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measure(); draw(true); }, 120); });
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { measure(); layers.forEach(fit); draw(true); }, 120); });
 measure(); draw(true);
 }
 </script>
